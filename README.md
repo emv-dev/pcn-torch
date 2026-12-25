@@ -21,8 +21,10 @@ The clever part is that everything stays local. Training has two phases:
 
 Unlike backpropagation, which sends a single error signal backward through the entire network, PCNs let each layer learn independently using only local information. This is closer to how the brain actually works, and it means the algorithm never needs to store intermediate activations or build a computation graph. All operations in pcn-torch run under `torch.no_grad()` -- no autograd graph is ever constructed.
 
+![A three-layer PCN: each layer sends a prediction down and receives an error back up; a linear readout sits on the top latent](docs/pcn_diagram.png)
+
 For the full math and derivations, see Stenlund (2025) [arXiv:2506.06332v1](https://arxiv.org/abs/2506.06332).
-Do not trust their test accuracy however. There is a severe data leakage problem in their code. They do not acheive state of the art results.
+Do not trust their test accuracy however. There is a severe data leakage problem in their code. They do not achieve state of the art results.
 
 ## Installation
 
@@ -74,6 +76,16 @@ history = train_pcn(model, loader, config)
 results = test_pcn(model, loader, config)
 print(f"Accuracy: {results['accuracy']:.1%}")
 ```
+
+### A real run
+
+On scikit-learn's 8x8 handwritten digits, a 64-256-32 network with `tanh`, `lr_infer=0.2`
+and `lr_learn=0.01` reaches about 87% held-out accuracy using only local updates. The energy
+drops after every weight update, which is the learning rule doing its job:
+
+![Network energy falling over 8 epochs, and held-out accuracy around 83 to 87 percent](docs/digits_training.png)
+
+`docs/make_figures.py` reproduces this figure in about 20 seconds on a laptop CPU.
 
 ## API Overview
 
